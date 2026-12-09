@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAYA-BOT | Multi-Device Pairing Dashboard</title>
+
+    <!-- ADCASE LIBRARY -->
+    <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+    <script type="text/javascript">
+        aclib.runAutoTag({
+            zoneId: 'kmqkkqhdoj',
+        });
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: rgba(14, 10, 13, 0.88);
+            --surface-solid: #110c0f;
+            --surface-hover: #1d1217;
+            --border: rgba(239, 68, 68, 0.22);
+            --border-strong: rgba(244, 63, 94, 0.45);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --crimson: #e11d48;
+            --crimson-bright: #ff2a55;
+            --crimson-glow: rgba(225, 29, 72, 0.35);
+            --amber: #f97316;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px 14px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* --- FOND AMBIANCE ROUGE / FUMÉE --- */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 12%, rgba(225, 29, 72, 0.22), transparent 45%),
+                radial-gradient(circle at 85% 22%, rgba(185, 28, 28, 0.18), transparent 48%),
+                radial-gradient(circle at 50% 95%, rgba(249, 115, 22, 0.10), transparent 55%),
+                linear-gradient(180deg, #050507 0%, #090608 100%);
+        }
+
+        .ambient-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(225, 29, 72, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(225, 29, 72, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 430px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* --- BANNIÈRE VISUELLE STYLE KAYA BOT --- */
+        .hero-banner {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-strong);
+            background: #090507;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 24px rgba(225, 29, 72, 0.16);
+        }
+
+        .hero-banner-inner {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background:
+                linear-gradient(90deg, rgba(9, 4, 7, 0.96) 0%, rgba(26, 7, 13, 0.88) 58%, rgba(8, 5, 7, 0.95) 100%),
+                radial-gradient(circle at 82% 40%, rgba(249, 115, 22, 0.24), transparent 50%),
+                radial-gradient(circle at 25% 50%, rgba(225, 29, 72, 0.26), transparent 55%);
+        }
+
+        .hero-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero-crest {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #ff2a55, #9f1239);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 18px rgba(225, 29, 72, 0.55);
+            flex-shrink: 0;
+        }
+
+        .hero-titles h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            line-height: 1.05;
+            color: #fff;
+            text-shadow: 0 0 14px rgba(225, 29, 72, 0.45);
+        }
+
+        .hero-titles p {
+            font-size: 11px;
+            color: #fca5a5;
+            opacity: 0.85;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            backdrop-filter: blur(6px);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.7; }
+        }
+
+        /* --- CARTE PRINCIPALE --- */
+        .main-panel {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 16px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .panel-header {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 10px;
+        }
+
+        .version-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(225, 29, 72, 0.14);
+            border: 1px solid rgba(225, 29, 72, 0.3);
+            color: #fda4af;
+        }
+
+        /* --- TOGGLE CONFIGURATION --- */
+        .btn-toggle-config {
+            width: 100%;
+            height: 40px;
+            background: rgba(9, 7, 9, 0.85);
+            border: 1px dashed rgba(225, 29, 72, 0.35);
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-toggle-config:hover {
+            border-color: var(--crimson-bright);
+            color: #fff;
+            background: rgba(225, 29, 72, 0.12);
+        }
+
+        .config-collapse {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(7, 5, 7, 0.75);
+            border: 1px solid rgba(225, 29, 72, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        /* --- FORMULAIRE & INPUTS --- */
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-trigger {
+            height: 44px;
+            background: #090709;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .select-trigger:hover {
+            border-color: rgba(225, 29, 72, 0.45);
+        }
+
+        .select-trigger.active {
+            border-color: var(--crimson-bright);
+            box-shadow: 0 0 0 3px var(--crimson-glow);
+        }
+
+        .dropdown-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: 100%;
+            max-height: 235px;
+            background: var(--surface-solid);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .search-filter-box {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: #080607;
+        }
+
+        .search-filter-box input {
+            width: 100%;
+            height: 36px;
+            background: #140d11;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0 10px;
+            color: var(--text-main);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .search-filter-box input:focus {
+            border-color: var(--crimson-bright);
+        }
+
+        .options-scroller {
+            overflow-y: auto;
+            max-height: 165px;
+            padding: 4px;
+        }
+
+        .country-option {
+            padding: 9px 12px;
+            font-size: 12px;
+            color: var(--text-main);
+            border-radius: 7px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s ease;
+        }
+
+        .country-option:hover {
+            background-color: rgba(225, 29, 72, 0.18);
+            color: #fda4af;
+        }
+
+        .country-option span.code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .phone-grid {
+            display: grid;
+            grid-template-columns: 88px 1fr;
+            gap: 8px;
+        }
+
+        .custom-input {
+            height: 44px;
+            background: #090709;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 0 12px;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .custom-input:focus {
+            border-color: var(--crimson-bright);
+            box-shadow: 0 0 0 3px var(--crimson-glow);
+        }
+
+        .custom-input.prefix {
+            text-align: center;
+            color: #fb7185;
+            font-weight: 700;
+        }
+
+        .custom-input::placeholder {
+            color: #52525b;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* --- BOUTONS --- */
+        .btn-connect {
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(135deg, #ff2a55 0%, #be123c 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px var(--crimson-glow);
+            transition: all 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .btn-connect:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(255, 42, 85, 0.45);
+        }
+
+        .btn-connect:active {
+            transform: translateY(1px);
+        }
+
+        .btn-connect:disabled {
+            opacity: 0.65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .btn-reload {
+            width: 100%;
+            height: 38px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reload:hover {
+            background: var(--surface-hover);
+            color: #fff;
+            border-color: rgba(225, 29, 72, 0.35);
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            margin: 14px auto 0;
+            display: none;
+            border-radius: 50%;
+            border: 2.5px solid rgba(225, 29, 72, 0.2);
+            border-top-color: var(--crimson-bright);
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #result {
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .code-display-card {
+            background: #080608;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: inset 0 0 20px rgba(225, 29, 72, 0.08);
+        }
+
+        .code-header-text {
+            font-size: 10px;
+            color: #fda4af;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .code-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .char-box {
+            width: 28px;
+            height: 38px;
+            background: #150d12;
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #ff4d73;
+            font-weight: 700;
+        }
+
+        .char-box.dash {
+            width: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-copy-code {
+            width: 100%;
+            height: 36px;
+            background: rgba(225, 29, 72, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy-code:hover {
+            background: rgba(225, 29, 72, 0.28);
+            color: #fff;
+        }
+
+        .error-message {
+            color: #f87171;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* --- SESSIONS ACTIVES --- */
+        .sessions-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .sessions-card:hover {
+            border-color: var(--crimson-bright);
+            transform: translateY(-1px);
+        }
+
+        /* --- MODAL --- */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 16px;
+        }
+
+        .modal-window {
+            background: var(--surface-solid);
+            border: 1px solid var(--border-strong);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9);
+        }
+
+        .modal-top {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .modal-exit {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-exit:hover {
+            color: #fff;
+        }
+
+        .modal-inner {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .session-row {
+            background: #090608;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+
+        .session-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        /* --- FOOTER SOCIAL --- */
+        .social-footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .social-btn {
+            height: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .social-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--crimson-bright);
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+<div class="ambient-grid"></div>
+
+<div class="app-container">
+
+    <!-- BANNIÈRE KAYA BOT -->
+    <div class="hero-banner">
+        <div class="hero-banner-inner">
+            <div class="hero-brand">
+                <div class="hero-crest">KB</div>
+                <div class="hero-titles">
+                    <h1>KAYA BOT</h1>
+                    <p>Multi-Device Session Gateway</p>
+                </div>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span>Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARTE PRINCIPALE DE CONNEXION -->
+    <div class="main-panel">
+        <div class="panel-header">
+            <span>Pairing Dashboard</span>
+            <span class="version-tag">v2.6</span>
+        </div>
+
+        <!-- BOUTON CONFIGURATION -->
+        <button type="button" class="btn-toggle-config" onclick="toggleConfigPanel()">
+            <span id="configToggleIcon">⚙️</span>
+            <span id="configToggleText">Click here to configure the bot</span>
+        </button>
+
+        <!-- SECTION CONFIGURATION CACHÉE PAR DÉFAUT -->
+        <div class="config-collapse" id="configCollapsePanel">
+            <div class="form-group">
+                <label class="form-label" for="botNameInput">Bot Name (Optional)</label>
+                <input type="text" id="botNameInput" class="custom-input" placeholder="Ex: KAYA-BOT">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="botPrefixInput">Bot Prefix (Optional)</label>
+                <input type="text" id="botPrefixInput" class="custom-input" placeholder="Ex: ." style="text-align: center;">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="botImageInput">Bot Image URL (Optional)</label>
+                <input type="url" id="botImageInput" class="custom-input" placeholder="https://example.com/image.jpg">
+            </div>
+        </div>
+
+        <!-- SÉLECTEUR DE PAYS -->
+        <div class="form-group">
+            <label class="form-label">Country Region</label>
+            <div class="custom-select-wrapper" id="customDropdown">
+                <div class="select-trigger" id="selectTrigger" onclick="toggleDropdown()">
+                    <span id="selectedCountryDisplay">🇨🇩 Congo, Democratic Republic (+243)</span>
+                    <span style="font-size: 9px; color: var(--text-muted);">▼</span>
+                </div>
+                <div class="dropdown-panel" id="dropdownMenu">
+                    <div class="search-filter-box">
+                        <input type="text" id="searchInput" placeholder="Search country or code..." oninput="filterCountries()">
+                    </div>
+                    <div class="options-scroller" id="optionsContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUMÉRO -->
+        <div class="form-group">
+            <label class="form-label" for="phone">WhatsApp Number</label>
+            <div class="phone-grid">
+                <input type="text" id="prefixInput" class="custom-input prefix" value="+243" maxlength="4" oninput="syncCountryFromPrefix()">
+                <input type="tel" id="phone" class="custom-input" placeholder="9999585890" inputmode="numeric">
+            </div>
+        </div>
+
+        <!-- BOUTON DE CONNEXION PRINCIPAL -->
+        <button type="button" class="btn-connect" id="connectBtn" onclick="getPairingCode()">
+            <span>Connect Bot Now</span>
+            <span style="font-size: 16px;">🚀</span>
+        </button>
+
+        <button type="button" class="btn-reload" onclick="window.location.reload()">Reload Interface</button>
+
+        <div class="spinner" id="loader"></div>
+        <div id="result"></div>
+    </div>
+
+    <!-- WIDGET SESSIONS ACTIVES -->
+    <div class="sessions-card" onclick="openConnectedModal()">
+        <div id="activeCount" style="font-size: 12px; font-weight: 700; color: #34d399;">
+            🟢 Checking active instances...
+        </div>
+        <div style="font-size: 10px; color: var(--text-muted); margin-top: 3px;">Tap to view connected numbers</div>
+    </div>
+
+    <!-- LIENS SOCIAUX -->
+    <div class="social-footer">
+        <a href="https://whatsapp.com/channel/0029Vb91eHA7Noa7fCn1vp3j" target="_blank" rel="noopener" class="social-btn">📢 WhatsApp</a>
+        <a href="https://t.me/kayatech2" target="_blank" rel="noopener" class="social-btn">✈️ Telegram</a>
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="connectedModal">
+    <div class="modal-window">
+        <div class="modal-top">
+            <span>Connected Instances</span>
+            <button type="button" class="modal-exit" onclick="closeConnectedModal()">✕</button>
+        </div>
+        <div class="modal-inner" id="modalBodyList">
+            <div style="text-align: center; color: var(--text-muted); padding: 15px; font-size: 12px;">Loading active sessions...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BACKEND_URL = 'https://kaya243.duckdns.org';
+    let currentPairCode = '';
+
+    function toggleConfigPanel() {
+        const panel = document.getElementById('configCollapsePanel');
+        const text = document.getElementById('configToggleText');
+        const icon = document.getElementById('configToggleIcon');
+
+        if (panel.style.display === 'flex') {
+            panel.style.display = 'none';
+            text.innerText = 'Click here to configure the bot';
+            icon.innerText = '⚙️';
+        } else {
+            panel.style.display = 'flex';
+            text.innerText = 'Click here to hide bot configuration';
+            icon.innerText = '✖️';
+        }
+    }
+
+    const countries = [
+        { name: "Afghanistan", code: "+93", flag: "🇦🇫" },
+        { name: "Albania", code: "+355", flag: "🇦🇱" },
+        { name: "Algeria", code: "+213", flag: "🇩🇿" },
+        { name: "Andorra", code: "+376", flag: "🇦🇩" },
+        { name: "Angola", code: "+244", flag: "🇦🇴" },
+        { name: "Argentina", code: "+54", flag: "🇦🇷" },
+        { name: "Armenia", code: "+374", flag: "🇦🇲" },
+        { name: "Australia", code: "+61", flag: "🇦🇺" },
+        { name: "Austria", code: "+43", flag: "🇦🇹" },
+        { name: "Azerbaijan", code: "+994", flag: "🇦🇿" },
+        { name: "Bahrain", code: "+973", flag: "🇧🇭" },
+        { name: "Bangladesh", code: "+880", flag: "🇧🇩" },
+        { name: "Belarus", code: "+375", flag: "🇧🇾" },
+        { name: "Belgium", code: "+32", flag: "🇧🇪" },
+        { name: "Belize", code: "+501", flag: "🇧🇿" },
+        { name: "Benin", code: "+229", flag: "🇧🇯" },
+        { name: "Bhutan", code: "+975", flag: "🇧🇹" },
+        { name: "Bolivia", code: "+591", flag: "🇧🇴" },
+        { name: "Bosnia and Herzegovina", code: "+387", flag: "🇧🇦" },
+        { name: "Botswana", code: "+267", flag: "🇧🇼" },
+        { name: "Brazil", code: "+55", flag: "🇧🇷" },
+        { name: "Brunei", code: "+673", flag: "🇧🇳" },
+        { name: "Bulgaria", code: "+359", flag: "🇧🇬" },
+        { name: "Burkina Faso", code: "+226", flag: "🇧🇫" },
+        { name: "Burundi", code: "+257", flag: "🇧🇮" },
+        { name: "Cambodia", code: "+855", flag: "🇰🇭" },
+        { name: "Cameroon", code: "+237", flag: "🇨🇲" },
+        { name: "Canada", code: "+1", flag: "🇨🇦" },
+        { name: "Cape Verde", code: "+238", flag: "🇨🇻" },
+        { name: "Central African Republic", code: "+236", flag: "🇨🇫" },
+        { name: "Chad", code: "+235", flag: "🇹🇩" },
+        { name: "Chile", code: "+56", flag: "🇨🇱" },
+        { name: "China", code: "+86", flag: "🇨🇳" },
+        { name: "Colombia", code: "+57", flag: "🇨🇴" },
+        { name: "Comoros", code: "+269", flag: "🇰🇲" },
+        { name: "Congo, Democratic Republic", code: "+243", flag: "🇨🇩" },
+        { name: "Congo, Republic", code: "+242", flag: "🇨🇬" },
+        { name: "Costa Rica", code: "+506", flag: "🇨🇷" },
+        { name: "Croatia", code: "+385", flag: "🇭🇷" },
+        { name: "Cuba", code: "+53", flag: "🇨🇺" },
+        { name: "Cyprus", code: "+357", flag: "🇨🇾" },
+        { name: "Czech Republic", code: "+420", flag: "🇨🇿" },
+        { name: "Denmark", code: "+45", flag: "🇩🇰" },
+        { name: "Djibouti", code: "+253", flag: "🇩🇯" },
+        { name: "Dominican Republic", code: "+1809", flag: "🇩🇴" },
+        { name: "Ecuador", code: "+593", flag: "🇪🇨" },
+        { name: "Egypt", code: "+20", flag: "🇪🇬" },
+        { name: "El Salvador", code: "+503", flag: "🇸🇻" },
+        { name: "Equatorial Guinea", code: "+240", flag: "🇬🇶" },
+        { name: "Eritrea", code: "+291", flag: "🇪🇷" },
+        { name: "Estonia", code: "+372", flag: "🇪🇪" },
+        { name: "Eswatini", code: "+268", flag: "🇸🇿" },
+        { name: "Ethiopia", code: "+251", flag: "🇪🇹" },
+        { name: "Finland", code: "+358", flag: "🇫🇮" },
+        { name: "France", code: "+33", flag: "🇫🇷" },
+        { name: "Gabon", code: "+241", flag: "🇬🇦" },
+        { name: "Gambia", code: "+220", flag: "🇬🇲" },
+        { name: "Georgia", code: "+995", flag: "🇬🇪" },
+        { name: "Germany", code: "+49", flag: "🇩🇪" },
+        { name: "Ghana", code: "+233", flag: "🇬🇭" },
+        { name: "Greece", code: "+30", flag: "🇬🇷" },
+        { name: "Guatemala", code: "+502", flag: "🇬🇹" },
+        { name: "Guinea", code: "+224", flag: "🇬🇳" },
+        { name: "Guinea-Bissau", code: "+245", flag: "🇬🇼" },
+        { name: "Guyana", code: "+592", flag: "🇬🇾" },
+        { name: "Haiti", code: "+509", flag: "🇭🇹" },
+        { name: "Honduras", code: "+504", flag: "🇭🇳" },
+        { name: "Hungary", code: "+36", flag: "🇭🇺" },
+        { name: "Iceland", code: "+354", flag: "🇮🇸" },
+        { name: "India", code: "+91", flag: "🇮🇳" },
+        { name: "Indonesia", code: "+62", flag: "🇮🇩" },
+        { name: "Iran", code: "+98", flag: "🇮🇷" },
+        { name: "Iraq", code: "+964", flag: "🇮🇶" },
+        { name: "Ireland", code: "+353", flag: "🇮🇪" },
+        { name: "Israel", code: "+972", flag: "🇮🇱" },
+        { name: "Italy", code: "+39", flag: "🇮🇹" },
+        { name: "Ivory Coast", code: "+225", flag: "🇨🇮" },
+        { name: "Jamaica", code: "+1876", flag: "🇯🇲" },
+        { name: "Japan", code: "+81", flag: "🇯🇵" },
+        { name: "Jordan", code: "+962", flag: "🇯🇴" },
+        { name: "Kazakhstan", code: "+7", flag: "🇰🇿" },
+        { name: "Kenya", code: "+254", flag: "🇰🇪" },
+        { name: "Kuwait", code: "+965", flag: "🇰🇼" },
+        { name: "Kyrgyzstan", code: "+996", flag: "🇰🇬" },
+        { name: "Laos", code: "+856", flag: "🇱🇦" },
+        { name: "Latvia", code: "+371", flag: "🇱🇻" },
+        { name: "Lebanon", code: "+961", flag: "🇱🇧" },
+        { name: "Lesotho", code: "+266", flag: "🇱🇸" },
+        { name: "Liberia", code: "+231", flag: "🇱🇷" },
+        { name: "Libya", code: "+218", flag: "🇱🇾" },
+        { name: "Lithuania", code: "+370", flag: "🇱🇹" },
+        { name: "Luxembourg", code: "+352", flag: "🇱🇺" },
+        { name: "Madagascar", code: "+261", flag: "🇲🇬" },
+        { name: "Malawi", code: "+265", flag: "🇲🇼" },
+        { name: "Malaysia", code: "+60", flag: "🇲🇾" },
+        { name: "Maldives", code: "+960", flag: "🇲🇻" },
+        { name: "Mali", code: "+223", flag: "🇲🇱" },
+        { name: "Malta", code: "+356", flag: "🇲🇹" },
+        { name: "Mauritania", code: "+222", flag: "🇲🇷" },
+        { name: "Mauritius", code: "+230", flag: "🇲🇺" },
+        { name: "Mexico", code: "+52", flag: "🇲🇽" },
+        { name: "Moldova", code: "+373", flag: "🇲🇩" },
+        { name: "Monaco", code: "+377", flag: "🇲🇨" },
+        { name: "Mongolia", code: "+976", flag: "🇲🇳" },
+        { name: "Montenegro", code: "+382", flag: "🇲🇪" },
+        { name: "Morocco", code: "+212", flag: "🇲🇦" },
+        { name: "Mozambique", code: "+258", flag: "🇲🇿" },
+        { name: "Myanmar", code: "+95", flag: "🇲🇲" },
+        { name: "Namibia", code: "+264", flag: "🇳🇦" },
+        { name: "Nepal", code: "+977", flag: "🇳🇵" },
+        { name: "Netherlands", code: "+31", flag: "🇳🇱" },
+        { name: "New Zealand", code: "+64", flag: "🇳🇿" },
+        { name: "Nicaragua", code: "+505", flag: "🇳🇮" },
+        { name: "Niger", code: "+227", flag: "🇳🇪" },
+        { name: "Nigeria", code: "+234", flag: "🇳🇬" },
+        { name: "North Korea", code: "+850", flag: "🇰🇵" },
+        { name: "North Macedonia", code: "+389", flag: "🇲🇰" },
+        { name: "Norway", code: "+47", flag: "🇳🇴" },
+        { name: "Oman", code: "+968", flag: "🇴🇲" },
+        { name: "Pakistan", code: "+92", flag: "🇵🇰" },
+        { name: "Palestine", code: "+970", flag: "🇵🇸" },
+        { name: "Panama", code: "+507", flag: "🇵🇦" },
+        { name: "Papua New Guinea", code: "+675", flag: "🇵🇬" },
+        { name: "Paraguay", code: "+595", flag: "🇵🇾" },
+        { name: "Peru", code: "+51", flag: "🇵🇪" },
+        { name: "Philippines", code: "+63", flag: "🇵🇭" },
+        { name: "Poland", code: "+48", flag: "🇵🇱" },
+        { name: "Portugal", code: "+351", flag: "🇵🇹" },
+        { name: "Qatar", code: "+974", flag: "🇶🇦" },
+        { name: "Romania", code: "+40", flag: "🇷🇴" },
+        { name: "Russia", code: "+7", flag: "🇷🇺" },
+        { name: "Rwanda", code: "+250", flag: "🇷🇼" },
+        { name: "Saudi Arabia", code: "+966", flag: "🇸🇦" },
+        { name: "Senegal", code: "+221", flag: "🇸🇳" },
+        { name: "Serbia", code: "+381", flag: "🇷🇸" },
+        { name: "Seychelles", code: "+248", flag: "🇸🇨" },
+        { name: "Sierra Leone", code: "+232", flag: "🇸🇱" },
+        { name: "Singapore", code: "+65", flag: "🇸🇬" },
+        { name: "Slovakia", code: "+421", flag: "🇸🇰" },
+        { name: "Slovenia", code: "+386", flag: "🇸🇮" },
+        { name: "Somalia", code: "+252", flag: "🇸🇴" },
+        { name: "South Africa", code: "+27", flag: "🇿🇦" },
+        { name: "South Korea", code: "+82", flag: "🇰🇷" },
+        { name: "South Sudan", code: "+211", flag: "🇸🇸" },
+        { name: "Spain", code: "+34", flag: "🇪🇸" },
+        { name: "Sri Lanka", code: "+94", flag: "🇱🇰" },
+        { name: "Sudan", code: "+249", flag: "🇸🇩" },
+        { name: "Suriname", code: "+597", flag: "🇸🇷" },
+        { name: "Sweden", code: "+46", flag: "🇸🇪" },
+        { name: "Switzerland", code: "+41", flag: "🇨🇭" },
+        { name: "Syria", code: "+963", flag: "🇸🇾" },
+        { name: "Taiwan", code: "+886", flag: "🇹🇼" },
+        { name: "Tajikistan", code: "+992", flag: "🇹🇯" },
+        { name: "Tanzania", code: "+255", flag: "🇹🇿" },
+        { name: "Thailand", code: "+66", flag: "🇹🇭" },
+        { name: "Togo", code: "+228", flag: "🇹🇬" },
+        { name: "Tunisia", code: "+216", flag: "🇹🇳" },
+        { name: "Turkey", code: "+90", flag: "🇹🇷" },
+        { name: "Turkmenistan", code: "+993", flag: "🇹🇲" },
+        { name: "Uganda", code: "+256", flag: "🇺🇬" },
+        { name: "Ukraine", code: "+380", flag: "🇺🇦" },
+        { name: "United Arab Emirates", code: "+971", flag: "🇦🇪" },
+        { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
+        { name: "United States", code: "+1", flag: "🇺🇸" },
+        { name: "Uruguay", code: "+598", flag: "🇺🇾" },
+        { name: "Uzbekistan", code: "+998", flag: "🇺🇿" },
+        { name: "Venezuela", code: "+58", flag: "🇻🇪" },
+        { name: "Vietnam", code: "+84", flag: "🇻🇳" },
+        { name: "Yemen", code: "+967", flag: "🇾🇪" },
+        { name: "Zambia", code: "+260", flag: "🇿🇲" },
+        { name: "Zimbabwe", code: "+263", flag: "🇿🇼" }
+    ];
+
+    function renderCountries(list) {
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        list.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'country-option';
+            div.innerHTML = `<span>${c.flag} ${c.name}</span> <span class="code">${c.code}</span>`;
+            div.onclick = () => selectCountry(c);
+            container.appendChild(div);
+        });
+    }
+
+    function toggleDropdown() {
+        const menu = document.getElementById('dropdownMenu');
+        const trigger = document.getElementById('selectTrigger');
+        const isVisible = menu.style.display === 'flex';
+        menu.style.display = isVisible ? 'none' : 'flex';
+        if (!isVisible) {
+            trigger.classList.add('active');
+            document.getElementById('searchInput').focus();
+        } else {
+            trigger.classList.remove('active');
+        }
+    }
+
+    function selectCountry(c) {
+        document.getElementById('selectedCountryDisplay').innerText = `${c.flag} ${c.name} (${c.code})`;
+        document.getElementById('prefixInput').value = c.code;
+        document.getElementById('dropdownMenu').style.display = 'none';
+        document.getElementById('selectTrigger').classList.remove('active');
+    }
+
+    function filterCountries() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = countries.filter(c => c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query));
+        renderCountries(filtered);
+    }
+
+    function syncCountryFromPrefix() {
+        let input = document.getElementById('prefixInput');
+        let val = input.value;
+        if (!val.startsWith('+')) val = '+' + val.replace(/[^0-9]/g, '');
+        else val = '+' + val.slice(1).replace(/[^0-9]/g, '');
+        if (val.length > 4) val = val.slice(0, 4);
+        input.value = val;
+
+        const sorted = [...countries].sort((a, b) => b.code.length - a.code.length);
+        const matched = sorted.find(c => c.code === val || val.startsWith(c.code));
+        if (matched) {
+            document.getElementById('selectedCountryDisplay').innerText = `${matched.flag} ${matched.name} (${matched.code})`;
+        } else {
+            document.getElementById('selectedCountryDisplay').innerText = `🌐 Custom Code (${val})`;
+        }
+    }
+
+    window.addEventListener('click', function(e) {
+        const drop = document.getElementById('customDropdown');
+        if (drop && !drop.contains(e.target)) {
+            document.getElementById('dropdownMenu').style.display = 'none';
+            document.getElementById('selectTrigger').classList.remove('active');
+        }
+    });
+
+    renderCountries(countries);
+    fetchActiveSessions();
+
+    async function fetchActiveSessions() {
+        try {
+            const response = await fetch(`${BACKEND_URL}/api/online-count`);
+            const data = await response.json();
+            if (data.success) {
+                document.getElementById('activeCount').innerText = `🟢 ${data.totalConnected} active instances online`;
+            }
+        } catch (e) {
+            document.getElementById('activeCount').innerText = '🟢 Active instances online';
+        }
+    }
+
+    async function openConnectedModal() {
+        const modal = document.getElementById('connectedModal');
+        const body = document.getElementById('modalBodyList');
+        modal.style.display = 'flex';
+        body.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 15px; font-size: 12px;">Fetching instances...</div>`;
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/api/connected-list`);
+            const data = await response.json();
+            if (data.success && data.numbers && data.numbers.length > 0) {
+                let html = '';
+                data.numbers.forEach(num => {
+                    let clean = num.toString().trim();
+                    if (!clean.startsWith('+')) clean = '+' + clean;
+                    let masked = clean.length > 8 ? `${clean.slice(0, 5)}****${clean.slice(-2)}` : clean;
+                    html += `<div class="session-row"><div style="display:flex; align-items:center; gap:8px;"><div class="session-dot"></div><span>${masked}</span></div><span style="color:var(--green); font-size:10px; font-weight:700;">CONNECTED</span></div>`;
+                });
+                body.innerHTML = html;
+            } else {
+                body.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 15px; font-size: 12px;">No active instances found.</div>`;
+            }
+        } catch (error) {
+            body.innerHTML = `<div style="text-align: center; color: var(--red); padding: 15px; font-size: 12px;">Failed to retrieve sessions.</div>`;
+        }
+    }
+
+    function closeConnectedModal() {
+        document.getElementById('connectedModal').style.display = 'none';
+    }
+
+    async function getPairingCode() {
+        let prefix = document.getElementById('prefixInput').value.trim();
+        const phoneInput = document.getElementById('phone');
+
+        const botName = document.getElementById('botNameInput').value.trim();
+        const botPrefix = document.getElementById('botPrefixInput').value.trim();
+        const botImage = document.getElementById('botImageInput').value.trim();
+
+        const resultDiv = document.getElementById('result');
+        const loader = document.getElementById('loader');
+        const connectBtn = document.getElementById('connectBtn');
+
+        if (!prefix.startsWith('+')) prefix = '+' + prefix;
+        let rawNumber = phoneInput.value.trim().replace(/\s+/g, '');
+        if (rawNumber.startsWith('0')) rawNumber = rawNumber.slice(1);
+        const fullPhone = prefix + rawNumber;
+
+        if (!rawNumber || rawNumber.length < 8 || !/^[0-9]+$/.test(rawNumber)) {
+            resultDiv.innerHTML = `<span class="error-message">❌ Please enter a valid phone number.</span>`;
+            return;
+        }
+
+        resultDiv.innerHTML = '';
+        loader.style.display = 'block';
+        connectBtn.disabled = true;
+        connectBtn.innerHTML = '<span>Processing...</span>';
+
+        try {
+            const payload = { phone: fullPhone };
+            if (botName) payload.botName = botName;
+            if (botPrefix) payload.botPrefix = botPrefix;
+            if (botImage) payload.botImage = botImage;
+
+            const response = await fetch(`${BACKEND_URL}/api/connect`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            loader.style.display = 'none';
+            connectBtn.disabled = false;
+            connectBtn.innerHTML = '<span>Connect Bot Now</span><span style="font-size: 16px;">🚀</span>';
+
+            if (data.success && data.code) {
+                currentPairCode = data.code;
+                const cleanCode = data.code.replace(/-/g, '').trim();
+                let html = `<div class="code-display-card"><div class="code-header-text">Generated Pairing Code</div><div class="code-row">`;
+                for (let i = 0; i < cleanCode.length; i++) {
+                    if (i > 0 && i % 4 === 0) html += `<div class="char-box dash">-</div>`;
+                    html += `<div class="char-box">${cleanCode[i]}</div>`;
+                }
+                html += `</div><button type="button" class="btn-copy-code" onclick="copyCode()">📋 COPY PAIRING CODE</button></div>`;
+                resultDiv.innerHTML = html;
+                fetchActiveSessions();
+            } else {
+                resultDiv.innerHTML = `<span class="error-message">❌ ${data.message || 'Generation failed.'}</span>`;
+            }
+        } catch (error) {
+            loader.style.display = 'none';
+            connectBtn.disabled = false;
+            connectBtn.innerHTML = '<span>Connect Bot Now</span><span style="font-size: 16px;">🚀</span>';
+            resultDiv.innerHTML = `<span class="error-message">❌ Network error. Please try again.</span>`;
+        }
+    }
+
+    async function copyCode() {
+        if (!currentPairCode) return;
+        const btn = document.querySelector('.btn-copy-code');
+        try {
+            await navigator.clipboard.writeText(currentPairCode);
+            btn.innerText = '✅ CODE COPIED!';
+            setTimeout(() => { btn.innerText = '📋 COPY PAIRING CODE'; }, 2000);
+        } catch (error) {
+            btn.innerText = '✅ CODE COPIED!';
+            setTimeout(() => { btn.innerText = '📋 COPY PAIRING CODE'; }, 2000);
+        }
+    }
+
+    document.getElementById('phone').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') getPairingCode();
+    });
+</script>
+
+</body>
+</html>
